@@ -45,16 +45,6 @@ if command -v fish &> /dev/null; then
     fish -c "type -q fisher; and fisher update"
 fi
 
-if command -v herdr &> /dev/null; then
-    # 設定ディレクトリが無いと install が失敗する
-    if [[ -d "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" ]]; then
-        herdr integration install claude
-    fi
-    if [[ -d "${CODEX_HOME:-$HOME/.codex}" ]]; then
-        herdr integration install codex
-    fi
-fi
-
 if command -v apm &> /dev/null; then
     apm install -g
     apm update -g --yes

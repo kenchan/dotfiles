@@ -24,7 +24,6 @@ pnpm = "latest"
 "aqua:cli/cli" = "latest"
 
 "github:googleworkspace/cli" = "latest"
-herdr = "latest"
 ghq = "latest"
 hunk = "latest"
 apm = "latest"

@@ -47,13 +47,6 @@ History: rcm → chezmoi (2026-01-05) → mise dotfiles (2026-07-14), full git h
 | `claude/settings.json` | `~/.claude/settings.json` | `merge = true` (owns only its keys) |
 | `bin/` | `~/.local/bin/` | `symlink-each` |
 | `apm/` | `~/.apm/` | `symlink-each` |
-| `herdr-plugins/<name>/` | herdr plugin registry | `herdr plugin link "$PWD/herdr-plugins/<name>"` once per machine (macOS only) |
-
-herdr plugins are not deployed by mise: herdr records the linked directory's
-absolute path in `~/.config/herdr/plugins.json` (machine state herdr owns), so
-link them directly from this repository; edits take effect without relinking.
-Key bindings for their actions live in `config/herdr/config.toml`
-(`herdr server reload-config` after editing).
 
 OS-specific files live under `os/wsl/` and `os/macos/` (same layout as the
 common directories, e.g. `os/wsl/config/git/config.os`) and are deployed by
@@ -90,20 +83,15 @@ Key properties:
 holds only the shared keys, and `mise dotfiles apply` merges them in
 (`"~/.claude/settings.json/shared"` with `merge = true`): nested objects merge
 key by key, arrays and scalars are replaced, and keys not in the source are
-never touched. Keep it that way because other writers own the rest of the file:
+never touched. Keep it that way because Claude Code also writes the file:
 
-- herdr's `herdr integration install claude` (run by `update-world`) adds a
-  `hooks.SessionStart` entry with an absolute path (`/home/kenchan` on WSL,
-  `/Users/kenchan` on macOS) and re-adds it if the command differs, so
-  `hooks.SessionStart` must not be in `claude/settings.json`.
 - Claude Code rewrites the file via `/config`, plugin installs, etc. Those
   changes stay local; copy a setting into `claude/settings.json` to share it.
 
 Removing a key from `claude/settings.json` does not remove it from machines.
 On a machine where `~/.claude/settings.json` is still the old symlink into this
 repository, run `mise dotfiles apply` right after pulling (it replaces the
-symlink with a copy), then `herdr integration install claude` — before that,
-herdr would write its hook into the repository through the symlink.
+symlink with a copy).
 Work-internal settings (plugin marketplaces, plugins, hooks) come from
 server-managed settings (`~/.claude/remote-settings.json`) and must not be added
 here. Hook commands must work on both GNU and BSD userlands (use `perl -pi`
