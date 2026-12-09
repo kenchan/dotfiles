@@ -17,7 +17,6 @@ uv = "latest"
 pnpm = "latest"
 
 "npm:@google/gemini-cli" = "latest"
-"npm:@openai/codex" = "latest"
 "npm:wrangler" = "latest"
 "npm:zenn-cli" = "latest"
 
