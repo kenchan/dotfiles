@@ -68,3 +68,7 @@ end
 
 # moonbit
 fish_add_path "$HOME/.moon/bin"
+
+if command -v hc-resume > /dev/null;
+  hc-resume init fish | source
+end
