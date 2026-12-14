@@ -84,12 +84,13 @@ herdr-app do space.new '{"name":"<案件名>","folder":"<cwd>","focus":false}'
 
 ```bash
 # 同じスペース
-hc run --bg --name <name> --cwd <dir> claude "$(cat <prompt file>)"
+hc run --bg --keep --name <name> --cwd <dir> claude "$(cat <prompt file>)"
 # 別のスペース
-hc run --bg --name <name> --cwd <dir> --label herdr.space=<space id> claude "$(cat <prompt file>)"
+hc run --bg --keep --name <name> --cwd <dir> --label herdr.space=<space id> claude "$(cat <prompt file>)"
 ```
 
 - 必ず `--bg` を付ける。付けないと子の画面がまるごと自分の出力に流れ込む
+- 必ず `--keep` を付ける（別のスペースでも）。付けないと、hc の再起動で子が消えて戻らない。hc-resume が会話を記録するのは起動したとき（SessionStart）だけで、そのとき keep の端末でないと記録しない。あとから `terminal.keep` でタブを与えても間に合わない。`--keep` だけではタブは出ない
 - hc の外にいるときは `--no-parent` を付ける。同じスペースなら続けて子にタブを与える（5 の `terminal.keep`）。別のスペースなら `herdr.space` でタブが出るので要らない
 - kenchan が「別のタブで」「見たい」と言っていたら、hc の中でも続けて子にタブを与える（別のスペースなら既にある）
 - `--outlive-parent` は付けない。子は chief と寿命を共にする
@@ -149,6 +150,8 @@ hc wait --children all      # どの子も working でなくなるまで
 herdr-app do terminal.keep '{"terminal":"<t7>"}'
 ```
 
+`terminal.keep` は画面にタブを出す操作。再起動から戻すための `hc run --keep`（4）とは別もので、こちらだけでは子は戻らない。
+
 タブを持った子は、kenchan がそのタブを閉じると終わる（別のスペースの子も同じ）。
 
 ### 6. 報告を受けたら
@@ -171,8 +174,9 @@ hc は、子が報告できない状態（blocked・error・終了）になる�
 - `state` が `finished`（終了）: `exit_code` と画面を読み、kenchan に伝える
 - `idle` / `done` なのに報告が無い: 画面を読んで結果を拾い、報告先の指示が伝わっていたか確かめる
 - `working`: 待つ
+- hc の再起動のあと: keep の子は hc-resume が `claude --resume` で会話だけ戻すが、作業は途中で止まっていて、依頼は送り直されない。`hc ls` で子が live で `idle` なら、`hc read <name> --lines 0` で画面を見てから `hc send <name> "hc の再起動で止まった。続きをやって"` で続けさせる。子が `finished`（reason=stopped_by_restart）なら戻らない（`--keep` なしで起動した子）。kenchan に伝える
 
 ## ハマりどころ
 
 - **初めての cwd では、起動直後に「trust this folder」で `blocked` になる。** 新しい repo や clone したての repo では必ず起きる。kenchan に聞き、OK なら画面で選択肢を確かめてから `hc keys <name> enter` などで答える
-- **直接起動した子は、fish のプロンプトのフックで入る環境（direnv など）を受け取らない**（herdrdev/herdr-app#253）。direnv を使う repo で子が環境変数やツールを見つけられないときは、シェルのターミナルを開いて（`hc run --bg --name <name> --cwd <dir>`）、その中で `hc send <name> 'claude "$(cat <prompt file>)"'` で claude を起動する
+- **直接起動した子は、fish のプロンプトのフックで入る環境（direnv など）を受け取らない**（herdrdev/herdr-app#253）。direnv を使う repo で子が環境変数やツールを見つけられないときは、シェルのターミナルを開いて（`hc run --bg --keep --name <name> --cwd <dir>`）、その中で `hc send <name> 'claude "$(cat <prompt file>)"'` で claude を起動する
