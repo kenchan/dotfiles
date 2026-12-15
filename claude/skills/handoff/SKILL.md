@@ -98,7 +98,7 @@ hc run --bg --keep --name <name> --cwd <dir> --label herdr.space=<space id> clau
 ```
 
 - 必ず `--bg` を付ける。付けないと子の画面がまるごと自分の出力に流れ込む
-- 必ず `--keep` を付ける（別のスペースでも）。付けないと、hc の再起動で子が消えて戻らない。hc-resume が会話を記録するのは起動したとき（SessionStart）だけで、そのとき keep の端末でないと記録しない。あとから `terminal.keep` でタブを与えても間に合わない。`--keep` だけではタブは出ない
+- 必ず `--keep` を付ける（別のスペースでも）。付けないと、hc の再起動で子が消えて戻らない。keep の端末の claude は、Comeback プラグインが `claude --resume <id>` を hc に伝えていて（OSC 7577）、hc の再起動のあとに herdr-core がそれを実行して会話を戻す。`--keep` だけではタブは出ない
 - 独立のとき（1）は `--no-parent` を付ける。`--keep` も付ける（親が無くても hc の再起動から戻る）。同じスペースなら続けて子にタブを与える（5 の `terminal.keep`）。別のスペースなら `herdr.space` でタブが出るので要らない
 - kenchan が「別のタブで」「見たい」と言っていたら、hc の中でも続けて子にタブを与える（別のスペースなら既にある）
 - `--outlive-parent` は付けない。子は chief と寿命を共にする。chief から切り離すなら独立にする（1）
@@ -182,7 +182,7 @@ hc は、子が報告できない状態（blocked・error・終了）になる�
 - `state` が `finished`（終了）: `exit_code` と画面を読み、kenchan に伝える
 - `idle` / `done` なのに報告が無い: 画面を読んで結果を拾い、報告先の指示が伝わっていたか確かめる
 - `working`: 待つ
-- hc の再起動のあと: keep の子は hc-resume が `claude --resume` で会話だけ戻すが、作業は途中で止まっていて、依頼は送り直されない。`hc ls` で子が live で `idle` なら、`hc read <name> --lines 0` で画面を見てから `hc send <name> "hc の再起動で止まった。続きをやって"` で続けさせる。子が `finished`（reason=stopped_by_restart）なら戻らない（`--keep` なしで起動した子）。kenchan に伝える
+- hc の再起動のあと: keep の子は herdr-core が `claude --resume` で会話だけ戻すが、作業は途中で止まっていて、依頼は送り直されない。`hc ls` で子が live で `idle` なら、`hc read <name> --lines 0` で画面を見てから `hc send <name> "hc の再起動で止まった。続きをやって"` で続けさせる。子が `finished`（reason=stopped_by_restart）なら戻らない（`--keep` なしで起動した子）。kenchan に伝える
 
 ## ハマりどころ
 
