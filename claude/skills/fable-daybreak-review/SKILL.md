@@ -1,6 +1,6 @@
 ---
 name: fable-daybreak-review
-description: 'This skill should be used when the user asks to "fableでレビュー", "daybreakでレビュー", "fableとdaybreakで", "codexのdaybreakでセキュリティレビュー", "fable review", "daybreak review", or wants a code review from Claude Fable and/or a security review from Codex Daybreak (gpt-daybreak-blue-latest). 使い捨ての git worktree の中で、Fable（hc の端末の claude）と Daybreak（hc の端末の codex exec）を並列に走らせ、両方の指摘を検証して1つの表に仕分けるスキル。'
+description: 'This skill should be used when the user asks to "fableでレビュー", "daybreakでレビュー", "fableとdaybreakで", "codexのdaybreakでセキュリティレビュー", "fable review", "daybreak review", or wants a code review from Claude Fable and/or a security review from Codex Daybreak (gpt-6-sol with --cyber-access-program daybreak_blue). 使い捨ての git worktree の中で、Fable（hc の端末の claude）と Daybreak（hc の端末の codex exec）を並列に走らせ、両方の指摘を検証して1つの表に仕分けるスキル。'
 argument-hint: "[範囲: 未コミット / コミット / ブランチ / リポジトリ全体] [観点]"
 ---
 
@@ -11,7 +11,7 @@ argument-hint: "[範囲: 未コミット / コミット / ブランチ / リポ�
 | 担当 | 観点 | 走らせ方 |
 |---|---|---|
 | Fable | 正しさ・設計・テストの抜け・文書と実装の食い違い | hc の端末で対話モードの `claude --model fable` |
-| Daybreak | セキュリティ | hc の端末で `codex exec -m gpt-daybreak-blue-latest` |
+| Daybreak | セキュリティ | hc の端末で `codex exec -m gpt-6-sol --cyber-access-program daybreak_blue` |
 
 - どちらも**使い捨ての worktree** を cwd にする。テストを走らせたりファイルを書いたりしても、元の作業ツリーは変わらない。権限は細かく縛らない
 - どちらも終わったら `hc send` で自分に報告させる。hc の端末なので kenchan は画面を見られ、Fable には途中で口を挟める
@@ -86,9 +86,10 @@ Bash の呼び出しをまたぐと変数は消える。3の変数を決める�
 
 ```bash
 CODEX=$(command -v codex); HC=$(command -v hc)   # 子の sh の PATH に無かったことがあるので、自分の shell で絶対パスにする
-hc run --bg --name "daybreak-$SLUG" --cwd "$W" sh -c '"$1" --no-daemon exec -m gpt-daybreak-blue-latest -s workspace-write --ephemeral -c model_reasoning_effort=high -o "$2/.review/daybreak-report.md" - < "$2/.review/daybreak-brief.md"; "$3" send "$4" "daybreak done: exit=$? report=$2/.review/daybreak-report.md"' sh "$CODEX" "$W" "$HC" "$HC_TERMINAL_ID"
+hc run --bg --name "daybreak-$SLUG" --cwd "$W" sh -c '"$1" --no-daemon exec -m gpt-6-sol --cyber-access-program daybreak_blue -s workspace-write --ephemeral -c model_reasoning_effort=max -o "$2/.review/daybreak-report.md" - < "$2/.review/daybreak-brief.md"; "$3" send "$4" "daybreak done: exit=$? report=$2/.review/daybreak-report.md"' sh "$CODEX" "$W" "$HC" "$HC_TERMINAL_ID"
 ```
 
+- `-m gpt-6-sol --cyber-access-program daybreak_blue`: ChatGPT ログインの codex では `gpt-daybreak-blue-latest` を指定できない。Daybreak に対応したモデルは `codex debug models` の `available_access_programs.daybreak_availability` が `available` のもの（2026-12 時点では gpt-6-sol が最上位。gpt-6.2/6.3 系は 403 になる）
 - `-s workspace-write`: 書けるのは worktree の中だけ。ネットワークは既定で切れている
 - `--no-daemon`: hc のマニュアルの指定。無いと codex のコマンドが hc の外で動く。`exec` の前に置く
 - 値は `sh -c` の文字列に埋め込まず、位置引数（`$1`〜`$4`）で渡す。パスに空白や記号があっても壊れない
