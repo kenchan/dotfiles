@@ -3,7 +3,7 @@
 - Respond in Japanese
 - Where explanations go (t-wada): How → the code itself. What → tests, and API docs. Why → the commit log. Why not (why not the obvious alternative) → a code comment. Anything else: no comment.
 - Use `/commit-commands:commit` skill for git commits
-- Send Slack messages as drafts. Confirm content with user before creating the draft.
+- Slack: create drafts without asking. Sending (or scheduling) a message needs the user's confirmation first. Drafts cannot be updated or deleted by the tools and only one is allowed per channel, so if creating one fails with `attached_draft_exists`, tell the user and show the text instead of retrying.
 - Always use ghq to manage git repositories (clone with `ghq get`, stored under `ghq root`)
 - To investigate code on GitHub / GHES / GHEC, clone the repository with ghq and read it locally. Use the gh CLI for issue/PR operations and search (`gh search`), not for fetching file contents via `gh api .../contents`
 - Dotfiles are managed with mise (`[dotfiles]` in the repo-root mise.toml of ~/src/github.com/kenchan/dotfiles); deployed files are symlinks into that repo
