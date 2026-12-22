@@ -106,7 +106,6 @@ hc run --bg --name "fable-$SLUG" --cwd "$W" claude --model fable --permission-mo
 - `--permission-mode auto`: 確認で止まらずに進む。worktree なので書かれても元の作業ツリーには響かない
 - `$HC_TERMINAL_ID` と `$W` は自分の shell で展開される（子の環境の `$HC_TERMINAL_ID` は子自身を指すので、展開した値を渡す）
 - 依頼は `run` に載せる。起動中に `hc send` すると取りこぼすことがある
-- handoff スキルと違って claude を直接起動する。依頼を `run` に載せたいから
 
 起動したら `hc get fable-$SLUG` の status が `working` になっていることを確かめる。なっていなければ `hc read fable-$SLUG` で画面を見る。
 
