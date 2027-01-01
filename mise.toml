@@ -11,6 +11,8 @@
 # Herdr の keys.json もアプリが書き換える(ショートカットを既定に戻すときなど)ので、リンクせずにキーを書き込む。
 # keys.json があると Herdr は既定のショートカットを読まないので、変えたキーだけでなく全体を持つ
 "~/.config/herdr-app/keys.json/shared" = { source = "herdr-app/keys.json", merge = true }
+# Modern Web Guidance の CLI(npx)が Google へ利用情報を送るのを止める。CLI も ~/.mwgrc に設定を書き足すので、リンクせずにキーを書き込む
+"~/.mwgrc/shared" = { source = "mwg/mwgrc.json", merge = true, format = "json" }
 "~/.local/bin" = { source = "bin", mode = "symlink-each" }
 "~/.apm" = { source = "apm", mode = "symlink-each" }
 

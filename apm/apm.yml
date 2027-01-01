@@ -9,6 +9,7 @@ dependencies:
   apm:
   - "freee/freee-mcp/skills/freee-api-skill#>=0.36.0"
   - "herdrdev/herdr-core/skills/herdr-core"
+  - "GoogleChrome/modern-web-guidance/skills/modern-web-guidance#^1.0.0"
   - git: subils/Comeback#^1.0.0
     targets: [claude]
   mcp:

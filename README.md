@@ -33,6 +33,7 @@ fish with it (`brew install mise fish`).
 | `nvim/` | `~/.config/nvim` | symlink (whole directory) |
 | `claude/` | `~/.claude/` | symlink-each (except `settings.json`) |
 | `claude/settings.json` | `~/.claude/settings.json` | merge (only the keys it contains) |
+| `mwg/mwgrc.json` | `~/.mwgrc` | merge (only the keys it contains) |
 | `bin/` | `~/.local/bin/` | symlink-each |
 | `apm/` | `~/.apm/` | symlink-each |
 

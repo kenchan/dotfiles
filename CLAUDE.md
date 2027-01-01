@@ -45,6 +45,7 @@ History: rcm → chezmoi (2026-01-05) → mise dotfiles (2026-07-14), full git h
 | `nvim/` | `~/.config/nvim` | `symlink` (whole directory) |
 | `claude/` | `~/.claude/` | `symlink-each` (excludes `settings.json`) |
 | `claude/settings.json` | `~/.claude/settings.json` | `merge = true` (owns only its keys) |
+| `mwg/mwgrc.json` | `~/.mwgrc` | `merge = true` (owns only its keys) |
 | `bin/` | `~/.local/bin/` | `symlink-each` |
 | `apm/` | `~/.apm/` | `symlink-each` |
 
